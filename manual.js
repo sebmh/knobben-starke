@@ -16,7 +16,7 @@ function overview() {
     'Locator plan looking down. From stern at left: A aft cabin, M helm and engine, F fore cabin and heads. Starboard is below.', 388)}
     <div class="plan-links">
       ${[
-        ['Drawing set', ['G2', 'Index and symbols'], ['P1', 'Banks and charging'], ['E1', 'Starting and gauges']],
+        ['Drawing set', ['G3', 'Electrical overview'], ['G2', 'Index and symbols'], ['P1', 'Banks and charging'], ['E1', 'Starting and gauges']],
         ['On board', ['A1', 'Aft cabin and deck'], ['M1', 'Midships and cockpit'], ['F1', 'Fore cabin and heads']],
         ['Field records', ['D1', 'Component lists'], ['C1', 'Cables and fuses'], ['R2', 'Onboard checklist']],
       ].map(([heading, ...links]) => `<section><h3>${heading}</h3>
@@ -33,7 +33,7 @@ function drawingKey() {
   ];
   return `<div class="reading-key">
     <section><h3>Drawing index</h3>
-      <div class="directory">${sheets.map(item =>
+      <div class="directory" style="--rows:${Math.ceil(sheets.length / 2)}">${sheets.map(item =>
         `<a href="#${item.id}">${tag(item.id)}<span>${item.name}</span></a>`).join('')}</div>
     </section>
     <section><h3>Symbols and lines</h3>
@@ -271,7 +271,10 @@ const sheets = [
   { id: 'G1', group: 'General', name: 'Whole-boat plan',
     intro: 'Swedish snipa · 3.20 m beam · 0.80 m draught · 1,800 kg listed · Area locator, not a scale drawing.', body: overview },
   { id: 'G2', group: 'General', name: 'Index and symbols',
-    intro: 'Use the sheet code for navigation and the route tag to match a drawing to the cable schedule.', body: drawingKey },
+    intro: 'The line styles below apply to detail drawings. G3 has its own key: all dashed routes on G3 are proposals.', body: drawingKey },
+  { id: 'G3', group: 'General', name: 'Electrical overview',
+    intro: 'Equipment as listed, not surveyed. Dashed routes link functions, not terminals. Each load symbol groups several branches.',
+    body: () => electricalOverview() },
   ...plates.map(plate => ({
     ...plate, group: { P: 'Power', E: 'Engine and helm', M: 'Midships', F: 'Cabins', A: 'Cabins' }[plate.id[0]],
     body: () => plateBody(plate),

@@ -1,5 +1,5 @@
 // Revision for the whole set. References are stable; never renumber old tags to close a gap.
-const revision = 'A';
+const revision = 'A + G3 review';
 
 // Approved survey values, by route. Omitted fields stay visibly pending.
 // Keys: out (m), back (m), area (mm²), fuse (A). Use separate records for unequal legs.

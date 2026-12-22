@@ -7,8 +7,7 @@ const zoom = byId('zoom');
 const count = sheets.length;
 let current = -1;
 
-function traces(id) {
-  const records = allRoutes.filter(([, ids]) => ids.split(' ').includes(id));
+function traces(id, records = allRoutes.filter(([, ids]) => ids.split(' ').includes(id))) {
   if (!records.length) return '';
   return `<details class="traces screen"${matchMedia('(max-width: 760px)').matches ? ' open' : ''}>
     <summary>Route list (${records.length})</summary>
@@ -30,12 +29,13 @@ function sheetMarkup(s, i) {
     <div class="content">${s.body()}</div>
     <footer><strong>Knobben Starke</strong><span>12 V DC · Proposed rewire</span><span>Rev ${revision}</span>
       <b>${s.id} &nbsp; ${String(i + 1).padStart(2, '0')} / ${count}</b></footer>
-    ${traces(s.id)}
+    ${s.id === 'G3' ? '<div class="screen" id="trace-routes"></div>' : traces(s.id)}
   </article>`;
 }
 
 byId('linework').textContent = drawingStyles;
 book.innerHTML = sheets.map(sheetMarkup).join('');
+enableOverview();
 const pages = [...book.children];
 const keywords = pages.map((page, i) => {
   const sheet = sheets[i];
@@ -90,6 +90,7 @@ function scaleDrawing(enlarge) {
   if (plot) {
     plot.classList.toggle('enlarged', enlarge);
     plot.scrollLeft = 0;
+    if (enlarge && sheets[current].id === 'G3') centreMapItem();
   }
 }
 
@@ -98,6 +99,7 @@ function showSheet() {
   if (id === 'book' && current !== -1) return;
   const index = sheets.findIndex(s => s.id === id);
   byId('problem').textContent = index < 0 && id !== 'book' ? 'Unknown sheet. Showing the whole-boat plan.' : '';
+  const fromMap = sheets[current]?.id === 'G3';
   if (current !== -1) pages[current].classList.remove('active');
   current = Math.max(0, index);
   const sheet = sheets[current];
@@ -106,6 +108,8 @@ function showSheet() {
   document.title = `${sheet.id} · ${sheet.name} | Knobben Starke`;
   setMenu(false);
   pages[current].classList.add('active');
+  byId('to-overview').hidden = sheet.id === 'G3' || (!fromMap && !byId('trace-item').value);
+  if (fromMap && sheet.id !== 'G3') byId('to-overview').focus({ preventScroll: true });
   byId('prev').disabled = !previous;
   byId('next').disabled = !next;
   byId('position').textContent = `${current + 1} / ${count}`;
